@@ -1,7 +1,5 @@
 FROM python:3.12-slim AS base
-
 WORKDIR /app
-
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
 FROM base AS builder
@@ -12,8 +10,10 @@ FROM builder AS common
 COPY --from=builder /app/.venv /app/.venv
 COPY pyproject.toml uv.lock README.md ./
 
-
 FROM common AS notification
-COPY src/skill_matrix/communication  ./src/skill_matrix/communication
-RUN uv sync --frozen --no-dev
-CMD ["uv", "run", "python", "-u", "-m", "src.skill_matrix.communication.notification_service"]
+COPY src/skill_matrix/__init__.py src/skill_matrix/config.py ./src/skill_matrix/
+COPY src/skill_matrix/communication ./src/skill_matrix/communication
+
+RUN uv sync --frozen --no-dev --no-install-project
+ENV PATH="/app/.venv/bin:$PATH"
+CMD ["python", "-u", "-m", "src.skill_matrix.communication.notification_service"]

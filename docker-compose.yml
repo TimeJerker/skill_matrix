@@ -44,9 +44,9 @@ services:
     build:
       context: .
       target: grpc
-      dockerfile: Dockerfile_grpc
+      dockerfile: Dockerfile.grpc
     container_name: skill_matrix_grpc
-    command: uv run --no-sync python -u -m src.skill_matrix.grpc.grpc_service
+    command: python -u -m src.skill_matrix.grpc.grpc_service
     environment:
       DB_HOST: db
       DB_PORT: ${DB_PORT}
@@ -61,9 +61,9 @@ services:
     build:
       context: .
       target: api
-      dockerfile: Dockerfile_api
+      dockerfile: Dockerfile.api
     container_name: skill_matrix_api
-    command: uv run uvicorn src.skill_matrix.rest_api.api:app --host 0.0.0.0 --port 8000
+    command: uvicorn src.skill_matrix.rest_api.api:app --host 0.0.0.0 --port 8000
     environment:
       DB_HOST: db
       DB_PORT: ${DB_PORT}
@@ -87,9 +87,9 @@ services:
     build:
       context: .
       target: api
-      dockerfile: Dockerfile_api
+      dockerfile: Dockerfile.api
     container_name: skill_matrix_api2
-    command: uv run uvicorn src.skill_matrix.rest_api.api:app --host 0.0.0.0 --port 8000
+    command: uvicorn src.skill_matrix.rest_api.api:app --host 0.0.0.0 --port 8000
     environment:
       DB_HOST: db
       DB_PORT: ${DB_PORT}
@@ -113,10 +113,10 @@ services:
     build:
       context: .
       target: notification
-      dockerfile: Dockerfile_noth
+      dockerfile: Dockerfile.notification
     container_name: skill_matrix_notification
     restart: unless-stopped
-    command: uv run python -m src.skill_matrix.communication.notification_service
+    command: python -m src.skill_matrix.communication.notification_service
     environment:
       DB_HOST: db
       DB_PORT: ${DB_PORT}
