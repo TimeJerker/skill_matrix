@@ -1,5 +1,5 @@
 # Отчёты по лабораторным работам: 
-# https://github.com/TimeJerker/skill_matrix/tree/main/Отчёты%20по%20лабораторный%20работам
+# https://github.com/TimeJerker/skill_matrix/tree/main/Отчеты%20по%20лабораторным%20работам
 
 # Skill Matrix
 
