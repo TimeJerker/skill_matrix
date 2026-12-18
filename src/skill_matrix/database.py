@@ -1,29 +1,16 @@
-import os
-from sqlalchemy import create_engine, text
-from sqlalchemy.engine import URL
-from dotenv import load_dotenv
-from pathlib import Path
+from sqlalchemy import create_engine, insert
+from sqlalchemy.orm import sessionmaker
+from src.skill_matrix.config import settings
+from src.skill_matrix.models import Base, Role
 
-env_path = Path(__file__).parent.parent.parent / '.env'
-load_dotenv(dotenv_path=env_path)
+engine = create_engine(settings.DATABASE_URL(), echo=False)
 
-db_url = URL.create(
-    drivername="postgresql+psycopg2",
-    username="postgres",
-    password=os.getenv("DATABASE_PASSWORD"),
-    host="localhost",
-    port=5432,
-    database="skill_matrix",
-)
+SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
-engine = create_engine(db_url, echo=True, client_encoding='utf8')
-
-if __name__ == "__main__":
+def get_db():
+    """Cессия для запросов"""
+    db = SessionLocal()
     try:
-        with engine.connect() as conn:
-            result = conn.execute(text("SELECT version();"))
-            print("Успешное подключение")
-            print("Версия сервера:", result.fetchone()[0])
-    except Exception as e:
-        print("Ошибка подключения: ")
-        print(e)
+        yield db
+    finally:
+        db.close()

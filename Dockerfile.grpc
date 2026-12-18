@@ -1,0 +1,20 @@
+FROM python:3.12-slim AS base
+WORKDIR /app
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+
+FROM base AS builder
+COPY pyproject.toml uv.lock README.md ./
+RUN uv sync --frozen --no-install-project --no-dev
+
+FROM builder AS common
+COPY --from=builder /app/.venv /app/.venv
+COPY pyproject.toml uv.lock README.md ./
+
+FROM common AS grpc
+
+COPY src/skill_matrix/__init__.py src/skill_matrix/config.py src/skill_matrix/database.py src/skill_matrix/models.py src/skill_matrix/crud.py ./src/skill_matrix/
+COPY src/skill_matrix/grpc ./src/skill_matrix/grpc
+
+RUN uv sync --frozen --no-dev --no-install-project
+ENV PATH="/app/.venv/bin:$PATH"
+CMD ["python", "-u", "-m", "src.skill_matrix.grpc.grpc_service"]
